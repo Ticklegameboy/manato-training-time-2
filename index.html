@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#141819"><title>真斗 · 坐姿训练 2.0</title><link rel="stylesheet" href="style.css?v=release1"></head><body class="launching">
+<main>
+<section id="launchPage" aria-label="Launch">
+<div class="launch-art" aria-hidden="true"><img src="assets/fixed-scene/background.png" alt=""><img src="assets/fixed-scene/V2-previews-breathing-a/00.png?v=earfix1" alt=""></div>
+<section id="bootScreen" class="boot-screen">
+<div class="screen-corners" aria-hidden="true"></div>
+<header class="boot-heading"><span id="modeLabel" class="mode-label">鍛鍊時間</span><h1 id="titleLabel">真斗</h1><p id="subtitleLabel">兄弟，陪我練一組。</p></header>
+<div id="loadPanel" class="load-panel"><div class="runner-lane" aria-hidden="true"><img id="runner" src="assets/runner/01.png" alt="" draggable="false" style="left:8%"></div><div class="load-caption"><span id="loading" role="status">正在載入動畫…</span><span id="loadPercent">0%</span></div><div id="loadMeter" class="load-track" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="loadFill"></div></div></div>
+<div class="start-slot"><button id="start" class="pixel-action" disabled hidden><span class="play-icon" aria-hidden="true">▶</span><span id="startLabel">開始訓練</span><span class="button-tail" aria-hidden="true">»</span></button><button id="retry" class="pixel-action" hidden>重試載入</button><p id="startHint" hidden></p></div>
+<nav class="language-picker" aria-label="Language"><span id="languageLabel">語言</span><div><button id="langZh" lang="zh-Hant" aria-pressed="true">繁體中文</button><button id="langJa" lang="ja" aria-pressed="false">日本語</button><button id="langEn" lang="en" aria-pressed="false">ENGLISH</button></div></nav>
+<a id="musicCredits" href="music-credits.html" target="_blank" rel="noopener">音樂鳴謝</a>
+</section></section><section class="game" aria-label="真斗坐姿训练">
+ <header class="hud"><div id="endingControls" hidden><strong id="endingTitle"></strong><button id="again" hidden>重新開始</button></div><div class="meterBlock"><div class="meterTitle"><span id="staminaLabel">體力</span><strong id="staminaText">100%</strong></div><div id="stamina" role="progressbar" aria-label="体力" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="staminaFill"></div><div id="marks"></div></div></div><div class="audio"><button id="musicToggle" aria-label="音乐">♫</button><button id="pause" aria-label="暂停游戏" disabled>Ⅱ</button></div></header>
+ <div class="playfield"><div class="stage"><canvas id="scene" tabindex="0" width="512" height="768" aria-label="按住画面进行干扰"></canvas>
+
+ <div id="floaters" aria-hidden="true"><canvas id="hitEffects" width="256" height="384"></canvas><canvas id="speechEffects" width="512" height="768"></canvas></div>
+ <section id="overlay" hidden><div class="card"><p class="eyebrow">MANATO / LEVEL 02</p><h1 id="overlayTitle">坐姿训练</h1><p id="overlayCopy">按住胸腹或脚掌干扰，敏感区伤害翻倍。<br>松开一秒后恢复体力，动作随体力变化。</p><button class="primary" id="resume" hidden>继续训练</button><p class="controls" id="controls">按住画面或空格干扰 · 松开恢复<br>Esc 暂停</p></div></section>
+ </div></div>
+</section></main><canvas id="pixelTransition" hidden></canvas>
+<script src="model.js?v=release1"></script><script src="animations.js?v=earfix1"></script><script src="manato-loader.js"></script><script src="manato-transition.js"></script><script src="manato-sfx.js"></script><script src="locales.js?v=launch3"></script><script src="manato-bgm.js"></script><script src="manato-voice.js?v=cadence2"></script><script src="alignment.js?v=tailfix5"></script><script src="hit-zones.js?v=zones2"></script><script src="dialogue.js?v=launch3"></script><script src="app.js?v=release1"></script></body></html>
+
