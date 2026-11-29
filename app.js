@@ -4,13 +4,13 @@ const transition=createPixelTransition(),sfx=createManatoSfx({base:'assets/manat
 let game=M.create(),paused=false,loaded=false,current='',phase=0,last=performance.now(),pointer=null,keyHeld=false,pointerPoint=null,pointerButton=false,displayed=null;
 
 const UI={
- 'zh-Hant':{title:'真斗 · 坐姿訓練 2.0',stamina:'體力',language:'語言',ready:'坐姿訓練',copy:'真斗想提高對搔癢的忍耐力，拜託你協助訓練。\n按住胸腹或腳掌干擾，敏感區傷害加倍。\n鬆開一秒後恢復體力。',loading:'正在載入動畫…',progress:'動畫載入',failed:'部分動畫未載入完成，請重試。',hint:'點擊或長按進行搔癢',start:'開始訓練',wait:'載入中…',retry:'重試載入',resume:'繼續訓練',again:'重新開始',controls:'按住畫面或空格干擾 · 鬆開恢復\nEsc 暫停',credits:'音樂鳴謝',pauseTitle:'訓練暫停',pauseCopy:'準備好後繼續。',pause:'暫停遊戲',unpause:'繼續遊戲',done:'本輪訓練完成',doneCopy:'兄弟，我投降了',scene:'按住畫面進行干擾'},
- ja:{title:'真斗 · 座位トレーニング 2.0',stamina:'体力',language:'言語',ready:'座位トレーニング',copy:'くすぐりへの耐性を鍛えるため、真斗に協力を頼まれた。\n胸・お腹・足を長押し。弱点への刺激は効果が倍。\n指を離して1秒後から体力が回復。',loading:'アニメーション読み込み中…',progress:'読み込み',failed:'読み込みに失敗しました。再試行してください。',hint:'タップまたは長押しでくすぐる',start:'トレーニング開始',wait:'読み込み中…',retry:'再読み込み',resume:'再開',again:'最初から',controls:'画面またはスペースを長押し · 離すと回復\nEsc で一時停止',credits:'音楽クレジット',pauseTitle:'一時停止',pauseCopy:'準備ができたら再開しよう。',pause:'一時停止',unpause:'再開',done:'トレーニング終了',doneCopy:'兄弟、降参だ。',scene:'画面を長押しして刺激'},
- en:{title:'Manato · Seated Training 2.0',stamina:'Stamina',language:'Language',ready:'Seated Training',copy:'Manato asked you to help build his tickle endurance.\nHold his chest, belly or feet to interfere. Sensitive areas take double damage.\nRecovery begins one second after release.',loading:'Loading animations…',progress:'Animations',failed:'Some animations failed to load. Please retry.',hint:'Tap or hold to tickle.',start:'Start training',wait:'Loading…',retry:'Retry loading',resume:'Resume',again:'Restart',controls:'Hold the screen or Space · Release to recover\nEsc to pause',credits:'Music credits',pauseTitle:'Training paused',pauseCopy:'Continue when you are ready.',pause:'Pause game',unpause:'Resume game',done:'Training complete',doneCopy:'Bro, I give up.',scene:'Hold to interfere'}
+ 'zh-Hant':{title:'真斗 · 坐姿訓練 2.0',stamina:'體力',language:'語言',ready:'坐姿訓練',copy:'真斗想提高對搔癢的忍耐力，拜託你協助訓練。\n按住胸腹或腳掌干擾，敏感區傷害加倍。\n鬆開一秒後恢復體力。',loading:'正在載入動畫…',progress:'動畫載入',failed:'部分資源載入失敗，正在自動重試…',hint:'點擊或長按進行搔癢',start:'開始訓練',wait:'載入中…',retry:'重試載入',resume:'繼續訓練',again:'重新開始',controls:'按住畫面或空格干擾 · 鬆開恢復\nEsc 暫停',credits:'音樂鳴謝',pauseTitle:'訓練暫停',pauseCopy:'準備好後繼續。',pause:'暫停遊戲',unpause:'繼續遊戲',done:'本輪訓練完成',doneCopy:'兄弟，我投降了',scene:'按住畫面進行干擾'},
+ ja:{title:'真斗 · 座位トレーニング 2.0',stamina:'体力',language:'言語',ready:'座位トレーニング',copy:'くすぐりへの耐性を鍛えるため、真斗に協力を頼まれた。\n胸・お腹・足を長押し。弱点への刺激は効果が倍。\n指を離して1秒後から体力が回復。',loading:'アニメーション読み込み中…',progress:'読み込み',failed:'一部の素材を自動再読み込み中…',hint:'タップまたは長押しでくすぐる',start:'トレーニング開始',wait:'読み込み中…',retry:'再読み込み',resume:'再開',again:'最初から',controls:'画面またはスペースを長押し · 離すと回復\nEsc で一時停止',credits:'音楽クレジット',pauseTitle:'一時停止',pauseCopy:'準備ができたら再開しよう。',pause:'一時停止',unpause:'再開',done:'トレーニング終了',doneCopy:'兄弟、降参だ。',scene:'画面を長押しして刺激'},
+ en:{title:'Manato · Seated Training 2.0',stamina:'Stamina',language:'Language',ready:'Seated Training',copy:'Manato asked you to help build his tickle endurance.\nHold his chest, belly or feet to interfere. Sensitive areas take double damage.\nRecovery begins one second after release.',loading:'Loading animations…',progress:'Animations',failed:'Retrying failed assets automatically…',hint:'Tap or hold to tickle.',start:'Start training',wait:'Loading…',retry:'Retry loading',resume:'Resume',again:'Restart',controls:'Hold the screen or Space · Release to recover\nEsc to pause',credits:'Music credits',pauseTitle:'Training paused',pauseCopy:'Continue when you are ready.',pause:'Pause game',unpause:'Resume game',done:'Training complete',doneCopy:'Bro, I give up.',scene:'Hold to interfere'}
 };
 let loadDone=0,loadTotal=0,loadFailed=false;
 function ui(key){return (UI[window.MANATO_I18N?.language]||UI['zh-Hant'])[key];}
-function loadingLabel(){return loadFailed?ui('failed'):loaded?ui('hint'):loadTotal?ui('progress')+' '+loadDone+' / '+loadTotal:ui('loading');}
+function loadingLabel(){return loaded?ui('hint'):(loadFailed?ui('failed')+' ':ui('progress')+' ')+(loadTotal?loadDone+' / '+loadTotal:'');}
 function updateLoadingUi(){
  const percent=loadTotal?Math.round(loadDone/loadTotal*100):0;
  $('loading').textContent=loadingLabel();$('loadPercent').textContent=percent+'%';
@@ -167,17 +167,22 @@ try{JSON.parse(localStorage.getItem('manato-seated-unlocks')||'[]').forEach(n=>u
 function saveUnlocks(){try{localStorage.setItem('manato-seated-unlocks',JSON.stringify([...unlocked]));}catch{}}
 function refreshMarks(){ $('marks').replaceChildren(...M.thresholds.filter(n=>unlocked.has(n)).map(n=>{const el=document.createElement('i');el.className='mark';el.style.left=n+'%';el.title=n+'%';return el;})); }
 refreshMarks();
-async function load(){
- $('retry').hidden=true;loadFailed=false;loadDone=0;loadTotal=0;updateLoadingUi();
- const urls=[backgroundUrl,...endingFrames,...new Set(Object.values(SEATED_ANIMATIONS).flatMap(a=>a.frames))];
- loadTotal=urls.length;
- const results=await Promise.allSettled(urls.map(async url=>{const im=await ManatoLoader.image(url);pictures.set(url,im);loadDone++;updateLoadingUi();}));
- if(results.some(r=>r.status==='rejected')){loadFailed=true;$('loading').textContent=loadingLabel();$('retry').hidden=false;return;}
- loaded=true;$('start').disabled=false;refreshUi();
+let loadPromise=null;
+ManatoLoader.subscribe(({retrying})=>{
+ loadFailed=retrying>0;$('retry').hidden=loaded||!loadFailed;updateLoadingUi();
+});
+function load(){
+ if(loadPromise)return loadPromise;
+ const urls=[...new Set([backgroundUrl,...endingFrames,...Object.values(SEATED_ANIMATIONS).flatMap(a=>a.frames)])];
+ loadTotal=urls.length;loadDone=urls.filter(url=>pictures.has(url)).length;updateLoadingUi();
+ loadPromise=Promise.all(urls.filter(url=>!pictures.has(url)).map(async url=>{
+  const im=await ManatoLoader.image(url);pictures.set(url,im);loadDone++;updateLoadingUi();
+ })).then(()=>{loaded=true;$('retry').hidden=true;$('start').disabled=false;refreshUi();});
+ return loadPromise;
 }
 function reset(){clearEnding();showGameplay();release();hitEffects=[];game=M.create();game.state='playing';paused=false;phase=0;current='';voice.reset();speech.reset();$('overlay').hidden=true;$('pause').disabled=false;$('pause').textContent='Ⅱ';$('pause').setAttribute('aria-label',ui('pause'));}
 function begin(){if(!loaded||transition.active)return;voice.unlock();bgm.unlock();transition.start(()=>{reset();canvas.focus({preventScroll:true});});}
-$('start').onclick=begin;$('again').onclick=begin;$('retry').onclick=load;
+$('start').onclick=begin;$('again').onclick=begin;$('retry').onclick=()=>ManatoLoader.retryNow();
 function releaseContact(){M.release(game);}
 function release(){releaseContact();pointer=null;pointerPoint=null;pointerButton=false;keyHeld=false;}
 function allowed(){return loaded&&game.state==='playing'&&!paused&&!transition.active;}
@@ -233,12 +238,16 @@ function draw(action,dt){
  const sourceFrame=a.sequence[index],im=pictures.get(a.frames[sourceFrame]),background=pictures.get(backgroundUrl);if(im&&background){drawSeatedFrame(ctx,im,action,background);displayed={action,id:M.ids[action],sourceFrame};if(showZones)drawZones();}
 }
 const runnerFrames=['assets/runner/01.png','assets/runner/02.png'];
-runnerFrames.forEach(src=>{const image=new Image();image.src=src;});
+const runnerReady=new Set();
+runnerFrames.forEach(src=>ManatoLoader.image(src).then(()=>runnerReady.add(src)));
+document.querySelectorAll('[data-load-src]').forEach(el=>{
+ const src=el.dataset.loadSrc;ManatoLoader.image(src).then(()=>{el.src=src;});
+});
 function updateRunner(now){
  if(loaded||$('launchPage').hidden)return;
  const runner=$('runner'),src=runnerFrames[Math.floor(now/70)%runnerFrames.length];
  runner.style.left=(8+(loadTotal?loadDone/loadTotal:0)*84)+'%';
- if(runner.getAttribute('src')!==src)runner.src=src;
+ if(runnerReady.has(src)&&runner.getAttribute('src')!==src)runner.src=src;
 }
 function tick(now){
  updateRunner(now);

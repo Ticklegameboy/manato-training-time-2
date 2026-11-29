@@ -10,8 +10,8 @@ window.createManatoBgm=function({base='assets/manato-bgm-v1/'}={}){
    for(const name of Object.keys(levels)){
     const audio=new Audio(base+name+'.mp3');audio.loop=true;audio.preload='none';
     const source=context.createMediaElementSource(audio),gain=context.createGain();gain.gain.value=0;source.connect(gain);gain.connect(context.destination);
-    const track={audio,gain,from:0,to:0,start:0,end:0,stopAt:null,started:false,pending:false};tracks.set(name,track);
-    audio.addEventListener('error',()=>{error='Music load failed: '+name;});
+    const track={audio,gain,from:0,to:0,start:0,end:0,stopAt:null,started:false,pending:false,failures:0,nextRetry:0,reload:false};tracks.set(name,track);
+    audio.addEventListener('error',()=>retryTrack(track,'Music load failed: '+name));
    }
    context.resume().then(()=>{waitingForGesture=false;if(lastState)update(lastState);}).catch(()=>{waitingForGesture=true;});
   }catch(e){error=String(e.message||e);}
@@ -22,11 +22,18 @@ window.createManatoBgm=function({base='assets/manato-bgm-v1/'}={}){
   const now=context.currentTime,current=level(t);t.gain.gain.cancelScheduledValues(now);t.gain.gain.setValueAtTime(current,now);t.gain.gain.linearRampToValueAtTime(value,now+seconds);
   t.from=current;t.to=value;t.start=now;t.end=now+seconds;
  }
+ function retryTrack(t,message){
+  error=message;
+  if(t.reload)return;
+  t.reload=true;t.nextRetry=performance.now()+Math.min(15000,1000*2**Math.min(t.failures++,4));
+ }
+ window.addEventListener('online',()=>{for(const t of tracks.values())t.nextRetry=0;});
  function play(t){
-  if(t.pending||!t.audio.paused)return;
+  if(t.pending||performance.now()<t.nextRetry)return;
+  if(t.reload){t.reload=false;t.audio.load();}
+  if(!t.audio.paused)return;
   t.pending=true;
-  // A failure is retried only on a new user gesture, not on every animation frame.
-  t.audio.play().then(()=>{t.pending=false;if(paused||muted||t!==tracks.get(scene)){t.audio.pause();return;}t.started=true;waitingForGesture=false;},e=>{t.pending=false;if(e?.name==='AbortError'||paused||muted||t!==tracks.get(scene))return;waitingForGesture=true;if(e?.name!=='NotAllowedError')error=String(e?.message||e);});
+  t.audio.play().then(()=>{t.pending=false;t.failures=0;t.nextRetry=0;t.reload=false;error=null;if(paused||muted||t!==tracks.get(scene)){t.audio.pause();return;}t.started=true;waitingForGesture=false;},e=>{t.pending=false;if(e?.name==='AbortError'||paused||muted||t!==tracks.get(scene))return;if(e?.name==='NotAllowedError'){waitingForGesture=true;return;}retryTrack(t,String(e?.message||e));});
  }
  function unlock(){
   if(muted)return;load();if(!context)return;enabled=true;paused=!!document.hidden;
